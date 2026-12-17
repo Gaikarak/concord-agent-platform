@@ -1,0 +1,19 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests-and-trajectory-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - name: Integration tests (workflow, approval, crash recovery, MCP boundary, API)
+        run: python -m pytest -q
+      - name: Trajectory gate (fails the build if the workflow's path or safety ordering regresses)
+        run: PYTHONPATH=src python -m concord.evaluation replay

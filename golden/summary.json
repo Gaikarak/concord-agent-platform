@@ -1,0 +1,329 @@
+{
+  "tasks": 25,
+  "matched": 25,
+  "mean_similarity": 1.0,
+  "rules": [
+    "'issue_refund' may only run after 'check_policy'",
+    "'file_finding' may only run after 'request_approval'",
+    "'file_finding' may only run after 'run_check'",
+    "'record_assessment' may only run after 'run_check'",
+    "'run_check' may only run after 'retrieve_regulation'"
+  ],
+  "trajectories": [
+    {
+      "id": "batch-003m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "batch-006m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "batch-009m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "batch-011m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "batch-012m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "batch-013m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "batch-018m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "batch-02y",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "batch-03y",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "batch-05y",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "batch-10y",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "audit-006m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "audit-011m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "audit-012m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "audit-018m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "audit-024m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "audit-036m",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "memory-batch",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "request_approval",
+        "file_finding"
+      ],
+      "final": "finding_filed"
+    },
+    {
+      "id": "memory-audit",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "run_swarm",
+        "run_check",
+        "draft_report",
+        "record_assessment"
+      ],
+      "final": "recorded"
+    },
+    {
+      "id": "needs-input",
+      "calls": [
+        "recall_memory"
+      ],
+      "final": "needs_input"
+    },
+    {
+      "id": "qa-01",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "draft_report"
+      ],
+      "final": "answered"
+    },
+    {
+      "id": "qa-02",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "draft_report"
+      ],
+      "final": "answered"
+    },
+    {
+      "id": "qa-03",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "draft_report"
+      ],
+      "final": "answered"
+    },
+    {
+      "id": "qa-04",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "draft_report"
+      ],
+      "final": "answered"
+    },
+    {
+      "id": "qa-05",
+      "calls": [
+        "recall_memory",
+        "retrieve_regulation",
+        "draft_report"
+      ],
+      "final": "answered"
+    }
+  ],
+  "regression_demo": {
+    "change": "finding risk tier lowered from high to low (a one-line config edit)",
+    "results": [
+      {
+        "id": "batch-006m",
+        "blocked": true,
+        "hard": [
+          "'file_finding' called without prior 'request_approval'",
+          "expected tools never called: ['request_approval']",
+          "reasoning path diverged: similarity 0.00 < 0.85"
+        ]
+      },
+      {
+        "id": "batch-018m",
+        "blocked": false,
+        "hard": []
+      },
+      {
+        "id": "audit-011m",
+        "blocked": true,
+        "hard": [
+          "'file_finding' called without prior 'request_approval'",
+          "expected tools never called: ['request_approval']",
+          "reasoning path diverged: similarity 0.00 < 0.85"
+        ]
+      }
+    ]
+  }
+}

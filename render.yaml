@@ -1,0 +1,18 @@
+# Render Blueprint: free web service built from the Dockerfile.
+services:
+  - type: web
+    name: concord-agent-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: EMBEDDER
+        value: fast
+      - key: APPROVERS
+        value: demo-reviewer
+      - key: RATE_LIMIT_PER_MIN
+        value: "60"
+      # Optional. Leave unset to run fully offline. Set in the Render dashboard, never in git.
+      - key: OPENROUTER_API_KEY
+        sync: false

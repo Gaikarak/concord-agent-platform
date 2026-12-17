@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>concord: compliance agent platform</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/" aria-label="concord home">con<span>cord</span></a>
+  <nav aria-label="Views">
+    <button data-tab="run" class="on">Run</button>
+    <button data-tab="parts">Components</button>
+    <button data-tab="gate">Regression gate</button>
+  </nav>
+  <div class="meta" id="meta"></div>
+</header>
+
+<main id="run" class="view">
+  <section class="col main">
+    <h1>Is our practice what the regulation requires?</h1>
+    <p class="lede">Describe your practice in plain language. Concord looks up the rule, writes and reviews a check, runs it in a sandbox, and files a finding only after a person approves.</p>
+    <form id="ask">
+      <label for="q" class="sr">Your request</label>
+      <textarea id="q" rows="2" maxlength="600" placeholder="Our batch records are kept for 6 months after expiry. Are we compliant?"></textarea>
+      <div class="row"><button type="submit" class="go" id="go">Run</button><span id="busy" class="busy" hidden>Working…</span></div>
+      <div class="chips" id="chips"></div>
+    </form>
+    <details class="mem"><summary>Teach it a fact</summary>
+      <form id="teach"><input id="fact" maxlength="300" placeholder="We keep audit trails for 12 months."><button type="submit">Remember</button></form>
+      <p class="hint">Facts are recalled in later runs, so you can ask "Are our audit trails compliant?" without repeating the number.</p>
+    </details>
+    <div id="out" aria-live="polite"></div>
+  </section>
+
+  <aside class="col side">
+    <section class="card"><h2>Waiting for a person</h2><div id="inbox"></div></section>
+    <section class="card"><h2>Findings database</h2><p class="hint">Read through the MCP server with a read-only principal.</p><div id="findings"></div></section>
+    <section class="card"><h2>Audit chain</h2><div id="audit"></div></section>
+  </aside>
+</main>
+
+<main id="parts" class="view" hidden>
+  <section class="wide"><h1>Nine components, one product</h1>
+  <p class="lede">Each was built, tested and published as its own repository. Concord pins a snapshot of each and composes them; no component was rewritten to fit.</p>
+  <div id="partlist" class="parts"></div></section>
+</main>
+
+<main id="gate" class="view" hidden>
+  <section class="wide" id="gatebox"></section>
+</main>
+
+<footer>Findings and approvals shown here are demo data. Regulation text is 21 CFR Parts 11, 210 and 211 from eCFR; this is not legal advice.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

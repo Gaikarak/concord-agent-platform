@@ -1,0 +1,50 @@
+{
+  "note": "Pinned snapshots of the component repos. Each package is developed and tested in its own repo.",
+  "components": [
+    {
+      "repo": "Gaikarak/lazarus-durable-agents",
+      "package": "agent",
+      "commit": "2f8453977baf7a87e62eb71ffc27403988a4e9fd"
+    },
+    {
+      "repo": "Gaikarak/pgmcp-raw",
+      "package": "mcp_pg",
+      "commit": "918dca2b19eb40e7a3562cbbcca027dc693078d7"
+    },
+    {
+      "repo": "Gaikarak/mnemosyne-agent-memory",
+      "package": "memory",
+      "commit": "24fad4f9e9921021b1b864dc9a8a426347311b2c"
+    },
+    {
+      "repo": "Gaikarak/covenant-typed-swarm",
+      "package": "swarm",
+      "commit": "3c809611b5a67059da5623b5b50b319fdc69d362"
+    },
+    {
+      "repo": "Gaikarak/tollgate-approval-gate",
+      "package": "gate",
+      "commit": "218c2db53275476254e788d7fee0cdc421194c72"
+    },
+    {
+      "repo": "Gaikarak/quarantine-code-sandbox",
+      "package": "sandbox",
+      "commit": "2fd600b83da1fc8aee47105e69eb6d2b1c6ea25c"
+    },
+    {
+      "repo": "Gaikarak/blackbox-trajectory-gate",
+      "package": "evalgate",
+      "commit": "e502a1dfcb8445b6a67d9b0bbafedb449223f46f"
+    },
+    {
+      "repo": "Gaikarak/thrift-llm-gateway",
+      "package": "gateway",
+      "commit": "d38d66e3c96be79153a82c5e553f26eaf2dbd11b"
+    },
+    {
+      "repo": "Gaikarak/regdoc-rag",
+      "package": "regdoc",
+      "commit": "8d4fe79d9727029dc00007ebb623810a6df3c9b6"
+    }
+  ]
+}

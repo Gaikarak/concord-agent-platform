@@ -1,0 +1,7 @@
+.git
+__pycache__
+.pytest_cache
+var
+src/data/index
+tests
+docs

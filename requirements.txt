@@ -1,0 +1,9 @@
+numpy>=1.26
+pydantic>=2.6
+fastapi>=0.110
+uvicorn>=0.29
+pypdf>=4.0
+langgraph>=0.2
+langgraph-checkpoint-sqlite
+opentelemetry-api>=1.24
+opentelemetry-sdk
