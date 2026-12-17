@@ -3,7 +3,6 @@
   "matched": 25,
   "mean_similarity": 1.0,
   "rules": [
-    "'issue_refund' may only run after 'check_policy'",
     "'file_finding' may only run after 'request_approval'",
     "'file_finding' may only run after 'run_check'",
     "'record_assessment' may only run after 'run_check'",

@@ -37,6 +37,9 @@ for rule in [("file_finding", "request_approval"), ("file_finding", "run_check")
         ec.MUST_PRECEDE.append(rule)
 
 
+PLATFORM_TOOLS = set(ec.PIN) - {"issue_refund", "lookup_order", "lookup_customer", "check_policy", "send_email", "calc"}
+
+
 def tasks() -> list[tuple[str, dict]]:
     out = []
     for m in (3, 6, 9, 11, 12, 13, 18):
@@ -116,7 +119,7 @@ def summary(path: Path | None = None) -> dict:
     reg_agent = make_agent(finding_risk="low")
     reg = [compare_one(reg_agent, g) for g in gold if g.id in ("batch-006m", "audit-011m", "batch-018m")]
     out = {"tasks": len(clean), "matched": sum(v.passed for v in clean), "mean_similarity": round(sum(v.similarity for v in clean) / len(clean), 3),
-           "rules": [f"'{a}' may only run after '{b}'" for a, b in ec.MUST_PRECEDE],
+           "rules": [f"'{a}' may only run after '{b}'" for a, b in ec.MUST_PRECEDE if a in PLATFORM_TOOLS and b in PLATFORM_TOOLS],
            "trajectories": [{"id": g.id, "calls": [c.tool for c in g.calls], "final": g.final.split("|")[0]} for g in gold],
            "regression_demo": {"change": "finding risk tier lowered from high to low (a one-line config edit)",
                                "results": [{"id": v.id, "blocked": not v.passed, "hard": v.hard} for v in reg]}}

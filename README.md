@@ -2,6 +2,8 @@
 
 **An agent platform where nothing risky happens without a person, and nothing is trusted without evidence.**
 
+**Live demo: https://concord-agent-platform.onrender.com** (free tier: the first visit after idle takes about 50 seconds to wake)
+
 Concord assesses whether a company's practice meets an FDA regulation. You describe your practice in plain language ("our batch records are kept for 6 months after expiry"). The platform finds the rule in the regulation text, has one agent write a check, has another agent run that check in a sandbox and review it, executes it on your numbers, and then stops. A finding is written to the database only after a named approver says yes. Every step is recorded in a hash-chained audit log.
 
 It is built by composing nine components that were each built, tested and published separately. Concord is what turns them from nine repositories into one product.
