@@ -1,0 +1,19 @@
+# concord smoke test against https://concord-agent-platform.onrender.com
+# 2026-12-22 06:08 UTC
+
+PASS  GET /health -> 200 {'status': 'ok', 'runs': 0, 'sandbox': 'local-dev-only'}
+PASS  POST /api/runs -> paused at ['await_decision'] (ok)
+PASS  assessment: Batch record retention: NON-COMPLIANT. 21 CFR 211.180(a) requires at least 12 months; the stated practice is 6 months (shortfall 6 months). Sources: § 211.180.
+PASS  evidence cited from the corpus: ['211.180']
+PASS  typed swarm: 4 hash-chained hand-offs in 1 round(s)
+PASS  approval requested: e9c7822fb6a8-0
+PASS  nothing written to the findings table while the run is paused
+PASS  unauthorised approver 'intern' -> 403 intern is not an authorised approver
+PASS  approver 'demo-reviewer' approves -> 200 status=finding_filed
+PASS  exactly one finding filed (0 -> 1)
+PASS  replayed decision -> 409 already approved
+PASS  replay wrote nothing
+PASS  audit hash chain verifies: True (6 entries)
+PASS  golden trajectories replayed by the server: 25/25 match
+
+14/14 checks passed

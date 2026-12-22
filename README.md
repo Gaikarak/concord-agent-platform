@@ -92,3 +92,4 @@ CI runs on every push: lint and format check, the 23 tests (workflow, approval, 
 - `python scripts/components.py verify` downloads each pinned commit from GitHub and compares every vendored file byte for byte; `python scripts/components.py update` is the only supported way to move a pin.
 - `python scripts/smoke.py <url>` walks one full assessment over HTTP (pause for approval, unauthorised approver refused, one finding filed, replay refused, audit chain verified, 25/25 golden trajectories). Its output on every CI run is in the job summary.
 - Checkpoints are written synchronously (`durability="sync"`): LangGraph's asynchronous default can lose the last finished step on a hard kill, which would break the resume guarantee.
+- [Smoke test recorded against the live deployment](docs/proof/live-demo-smoke.txt): 14/14 checks on https://concord-agent-platform.onrender.com.
