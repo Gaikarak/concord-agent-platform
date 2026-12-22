@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>concord: compliance agent platform</title>
+<meta name="description" content="A compliance agent platform: it looks up the regulation, writes and reviews a check, runs it in a sandbox and files a finding only after a person approves.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2314213A%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Georgia,serif%27 font-size=%2722%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23fff%27%3Ec%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <header class="top">
   <a class="mark" href="/" aria-label="concord home">con<span>cord</span></a>
   <nav aria-label="Views">
-    <button data-tab="run" class="on">Run</button>
+    <button data-tab="run" class="on" aria-current="page">Run</button>
     <button data-tab="parts">Components</button>
     <button data-tab="gate">Regression gate</button>
   </nav>
@@ -24,18 +26,19 @@
     <form id="ask">
       <label for="q" class="sr">Your request</label>
       <textarea id="q" rows="2" maxlength="600" placeholder="Our batch records are kept for 6 months after expiry. Are we compliant?"></textarea>
-      <div class="row"><button type="submit" class="go" id="go">Run</button><span id="busy" class="busy" hidden>Working…</span></div>
+      <div class="row"><button type="submit" class="go" id="go">Run</button><span id="busy" class="busy" role="status" hidden>Working through the steps…</span><span class="keys">Ctrl+Enter also runs</span></div>
       <div class="chips" id="chips"></div>
     </form>
     <details class="mem"><summary>Teach it a fact</summary>
       <form id="teach"><input id="fact" maxlength="300" placeholder="We keep audit trails for 12 months."><button type="submit">Remember</button></form>
+      <p id="teach-status" class="hint" role="status"></p>
       <p class="hint">Facts are recalled in later runs, so you can ask "Are our audit trails compliant?" without repeating the number.</p>
     </details>
     <div id="out" aria-live="polite"></div>
   </section>
 
   <aside class="col side">
-    <section class="card"><h2>Waiting for a person</h2><div id="inbox"></div></section>
+    <section class="card" id="inbox-card"><h2>Waiting for a person</h2><div id="inbox"></div></section>
     <section class="card"><h2>Findings database</h2><p class="hint">Read through the MCP server with a read-only principal.</p><div id="findings"></div></section>
     <section class="card"><h2>Audit chain</h2><div id="audit"></div></section>
   </aside>
