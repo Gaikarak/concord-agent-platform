@@ -18,7 +18,7 @@ jobs:
       - name: Integration tests (workflow, approval, crash recovery, MCP boundary, API)
         shell: bash
         run: python -m pytest -v -ra 2>&1 | tee test-run.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: test-run, path: test-run.txt }
       - name: Trajectory gate (fails the build if the workflow's path or safety ordering regresses)
