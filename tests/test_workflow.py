@@ -1,4 +1,3 @@
-import json
 import sqlite3
 
 import pytest
@@ -17,17 +16,34 @@ def test_noncompliant_run_pauses_for_approval_then_files_finding(make):
     p = make()
     r = p.run_task(BATCH_6)
     assert r["waiting_on"] == ["await_decision"] and r["status"] != "finding_filed"
-    assert p.findings() == []                                   # nothing written before a human approves
-    assert [e["component"] for e in r["events"]] == ["mnemosyne", "regdoc", "covenant", "quarantine", "thrift", "tollgate"]
+    assert p.findings() == []  # nothing written before a human approves
+    assert [e["component"] for e in r["events"]] == [
+        "mnemosyne",
+        "regdoc",
+        "covenant",
+        "quarantine",
+        "thrift",
+        "tollgate",
+    ]
     done = p.decide(r["approval"]["approval_id"], "demo-reviewer", True)
     assert done["status"] == "finding_filed" and tools(done)[-2:] == ["request_approval", "file_finding"]
     f = p.findings()
-    assert len(f) == 1 and f[0]["status"] == "open" and f[0]["required_months"] == 12 and f[0]["actual_months"] == 6
+    assert (
+        len(f) == 1
+        and f[0]["status"] == "open"
+        and f[0]["required_months"] == 12
+        and f[0]["actual_months"] == 6
+    )
 
 
 def test_compliant_run_records_assessment_without_approval(make):
     r = make().run_task("We retain batch records for 2 years after expiry. Do we comply?")
-    assert r["status"] == "recorded" and r["waiting_on"] == [] and "record_assessment" in tools(r) and "request_approval" not in tools(r)
+    assert (
+        r["status"] == "recorded"
+        and r["waiting_on"] == []
+        and "record_assessment" in tools(r)
+        and "request_approval" not in tools(r)
+    )
 
 
 def test_rejection_writes_nothing(make):
@@ -47,7 +63,7 @@ def test_unauthorised_approver_and_double_decision_are_refused(make):
     p.decide(aid, "demo-reviewer", True)
     with pytest.raises(GateError, match="already"):
         p.decide(aid, "demo-reviewer", True)
-    assert len(p.findings()) == 1                                # a replayed approval cannot write twice
+    assert len(p.findings()) == 1  # a replayed approval cannot write twice
 
 
 def test_audit_chain_verifies_and_detects_tampering(make, tmp_path):
@@ -56,7 +72,7 @@ def test_audit_chain_verifies_and_detects_tampering(make, tmp_path):
     p.decide(r["approval"]["approval_id"], "demo-reviewer", True)
     assert p.audit()["chain_valid"] is True
     p.close()
-    with sqlite3.connect(tmp_path / "data" / "gate.db") as c:   # an attacker edits history
+    with sqlite3.connect(tmp_path / "data" / "gate.db") as c:  # an attacker edits history
         c.execute("update audit set actor='nobody' where event='approved'")
     p2 = make()
     a = p2.audit()
@@ -67,7 +83,7 @@ def test_pending_approval_survives_process_restart(make, tmp_path):
     p = make()
     r = p.run_task(BATCH_6)
     aid = r["approval"]["approval_id"]
-    p.close()                                                    # process "dies" with the run paused
+    p.close()  # process "dies" with the run paused
     p2 = make()
     assert [a["approval_id"] for a in p2.approvals()] == [aid]
     assert p2.get_run(r["run_id"])["waiting_on"] == ["await_decision"]
@@ -83,7 +99,7 @@ def test_crash_between_decision_and_resume_is_reconciled(make):
     p._on_worker(lambda: p.gate.decide(r["approval"]["approval_id"], "demo-reviewer", True))
     assert p.get_run(r["run_id"])["waiting_on"] == ["await_decision"]
     p.close()
-    p2 = make()                                                  # startup reconciliation finishes the resume
+    p2 = make()  # startup reconciliation finishes the resume
     v = p2.get_run(r["run_id"])
     assert v["waiting_on"] == [] and v["status"] == "finding_filed" and len(p2.findings()) == 1
 
@@ -110,14 +126,15 @@ def test_general_question_is_answered_from_the_regulations_and_writes_nothing(ma
 
 
 def test_reviewer_catches_an_off_by_one_and_the_revision_fixes_it(make):
-    p = make(coder_op=">")                                       # coder writes `actual > required`: wrong at the boundary
+    p = make(coder_op=">")  # coder writes `actual > required`: wrong at the boundary
     r = p.run_task("We retain batch records for 12 months after expiry. Are we compliant?")
-    assert r["swarm"]["rounds"] == 2 and r["status"] == "recorded"   # exactly 12 months IS compliant
-    assert len(r["swarm"]["trail"]) == 6                         # task, brief, patch1, verdict1, patch2, verdict2
+    assert r["swarm"]["rounds"] == 2 and r["status"] == "recorded"  # exactly 12 months IS compliant
+    assert len(r["swarm"]["trail"]) == 6  # task, brief, patch1, verdict1, patch2, verdict2
 
 
 def test_findings_database_is_reachable_only_through_scoped_mcp_principals(make):
     from concord.mcp_client import McpError
+
     p = make()
     assert p.stats()["mcp_tools"]["reader"] == ["list_tables", "describe_table", "query"]
     with pytest.raises(McpError, match="missing scope"):

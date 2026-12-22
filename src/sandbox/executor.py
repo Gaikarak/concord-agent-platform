@@ -1,4 +1,5 @@
 """validate (AST) -> run (backend) -> structured result. Denials are data the agent can read and fix."""
+
 from dataclasses import asdict
 
 from .astguard import validate

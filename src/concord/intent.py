@@ -1,4 +1,5 @@
 """Turn a plain-language request into a rule + parameters. Deliberately small, rule-based and inspectable."""
+
 from __future__ import annotations
 
 import re
@@ -9,9 +10,9 @@ _NUM = re.compile(r"(\d+(?:\.\d+)?)\s*(year|yr|month|mo)s?\b", re.I)
 
 @dataclass
 class Intent:
-    kind: str                       # rule id | "qa"
-    months: int | None = None       # stated practice, if any
-    fact: str | None = None         # a statement worth remembering
+    kind: str  # rule id | "qa"
+    months: int | None = None  # stated practice, if any
+    fact: str | None = None  # a statement worth remembering
 
 
 def parse_months(text: str) -> int | None:

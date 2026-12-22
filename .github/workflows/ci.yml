@@ -12,8 +12,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt ruff
+      - name: Lint and format check
+        run: ruff check . && ruff format --check .
       - name: Integration tests (workflow, approval, crash recovery, MCP boundary, API)
-        run: python -m pytest -q
+        shell: bash
+        run: python -m pytest -v -ra 2>&1 | tee test-run.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test-run, path: test-run.txt }
       - name: Trajectory gate (fails the build if the workflow's path or safety ordering regresses)
         run: PYTHONPATH=src python -m concord.evaluation replay
+      - name: Vendored components are byte-identical to their pinned commits
+        run: python scripts/components.py verify
+      - name: End-to-end smoke test against a running server
+        shell: bash
+        run: |
+          export CONCORD_DATA="$RUNNER_TEMP/concord-data" EMBEDDER=hash PYTHONPATH=src
+          python scripts/build_index.py
+          uvicorn concord.api:app_factory --factory --port 8000 > server.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8000/health && break; sleep 2; done
+          python scripts/smoke.py http://127.0.0.1:8000 | tee smoke.txt
+          { echo "### End-to-end smoke test"; echo '```'; cat smoke.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

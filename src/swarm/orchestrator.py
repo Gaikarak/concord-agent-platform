@@ -1,7 +1,8 @@
 """Orchestrator: validates every handoff and refuses drift. Bounded loops only."""
+
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from pydantic import ValidationError
 
@@ -23,10 +24,12 @@ def _coerce(model, value, who: str):
         raise HandoffError(f"{who}: output failed {model.__name__} validation: {e.errors()[0]['msg']}") from e
 
 
-def run_swarm(task: Task,
-              researcher: Callable[[Task], ResearchBrief],
-              coder: Callable[[ResearchBrief, ReviewVerdict | None], CodePatch],
-              reviewer: Callable[[CodePatch, ResearchBrief], ReviewVerdict]) -> Outcome:
+def run_swarm(
+    task: Task,
+    researcher: Callable[[Task], ResearchBrief],
+    coder: Callable[[ResearchBrief, ReviewVerdict | None], CodePatch],
+    reviewer: Callable[[CodePatch, ResearchBrief], ReviewVerdict],
+) -> Outcome:
     trail = [task.digest()]
     brief = _coerce(ResearchBrief, researcher(task), "researcher")
     if brief.parent_hash != task.digest():
@@ -36,7 +39,7 @@ def run_swarm(task: Task,
 
     verdict: ReviewVerdict | None = None
     patch: CodePatch | None = None
-    for rnd in range(1, task.max_review_rounds + 1):          # bounded: never while True
+    for rnd in range(1, task.max_review_rounds + 1):  # bounded: never while True
         patch = _coerce(CodePatch, coder(brief, verdict), "coder")
         if patch.parent_hash != brief.digest():
             raise HandoffError("coder: parent_hash does not match ResearchBrief (context drift)")
@@ -45,7 +48,9 @@ def run_swarm(task: Task,
         for f in patch.files:
             unknown = set(f.justified_by) - known
             if unknown:
-                raise HandoffError(f"coder: {f.path} cites claims not in the brief: {sorted(unknown)} (hallucinated grounding)")
+                raise HandoffError(
+                    f"coder: {f.path} cites claims not in the brief: {sorted(unknown)} (hallucinated grounding)"
+                )
         trail.append(patch.digest())
         verdict = _coerce(ReviewVerdict, reviewer(patch, brief), "reviewer")
         if verdict.parent_hash != patch.digest():

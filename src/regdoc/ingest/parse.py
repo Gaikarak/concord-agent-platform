@@ -1,4 +1,5 @@
 """Parsers -> list[RawSection]. Supported: eCFR XML (primary), Markdown, plain text, PDF (pypdf)."""
+
 from __future__ import annotations
 
 import re
@@ -30,7 +31,9 @@ def parse_ecfr_xml(xml_text: str) -> list[RawSection]:
         if tag.startswith("DIV") and el.get("TYPE") == "SECTION":
             head = next((c for c in el if c.tag == "HEAD"), None)
             htxt = _flat(head) if head is not None else ""
-            m = re.search(r"§+\s*(\d{1,3}\.\d{1,4})\s*(.*)", htxt) or re.search(r"(\d{1,3}\.\d{1,4})\s*(.*)", el.get("N", ""))
+            m = re.search(r"§+\s*(\d{1,3}\.\d{1,4})\s*(.*)", htxt) or re.search(
+                r"(\d{1,3}\.\d{1,4})\s*(.*)", el.get("N", "")
+            )
             if not m:
                 return
             paras = [_flat(c) for c in el if c.tag in ("P", "FP", "EXTRACT") and _flat(c)]
@@ -71,6 +74,7 @@ def parse_markdown(text: str) -> list[RawSection]:
 
 def parse_pdf(path: Path) -> list[RawSection]:
     from pypdf import PdfReader
+
     sections: list[RawSection] = []
     cur = None
     head = re.compile(r"^\s*§?\s*(\d{1,3}\.\d{1,4})\s+([A-Z][^\n]{3,100})$")

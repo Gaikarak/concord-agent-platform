@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from concord import evaluation as ev
 
 
@@ -22,4 +20,4 @@ def test_gate_blocks_a_config_change_that_removes_the_human_approval(tmp_path):
 def test_gate_passes_unaffected_tasks_under_the_same_regression():
     agent = ev.make_agent(finding_risk="low")
     ok = [ev.compare_one(agent, g) for g in ev.load(ev.GOLDEN) if g.id in ("batch-018m", "qa-01")]
-    assert all(v.passed for v in ok)                              # the gate is specific, not noisy
+    assert all(v.passed for v in ok)  # the gate is specific, not noisy

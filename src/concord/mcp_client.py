@@ -1,5 +1,6 @@
 """In-process MCP client: speaks real JSON-RPC 2.0 frames to the raw MCP server (pgmcp-raw), one connection per
 principal. Same wire format a stdio client would send; no function-call shortcut around auth or the SQL guard."""
+
 from __future__ import annotations
 
 import json
@@ -17,13 +18,22 @@ class McpError(Exception):
 class McpClient:
     def __init__(self, server: Server, token: str):
         self.server, self._id = server, 0
-        self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "concord", "version": "1"},
-                                 "_meta": {"authToken": token}})
+        self._rpc(
+            "initialize",
+            {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "concord", "version": "1"},
+                "_meta": {"authToken": token},
+            },
+        )
         self.server.handle_line(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}))
 
     def _rpc(self, method: str, params: dict) -> Any:
         self._id += 1
-        resp = self.server.handle_line(json.dumps({"jsonrpc": "2.0", "id": self._id, "method": method, "params": params}))
+        resp = self.server.handle_line(
+            json.dumps({"jsonrpc": "2.0", "id": self._id, "method": method, "params": params})
+        )
         if "error" in resp:
             raise McpError(resp["error"]["code"], resp["error"]["message"])
         return resp["result"]

@@ -1,10 +1,21 @@
 """Fixture world + the 100 task inputs. Deterministic (no randomness) so goldens are reproducible."""
+
+
 def world():
     orders, customers = {}, {}
     for i in range(1, 41):
         cid = f"C{i:03d}"
-        customers[cid] = {"name": f"Customer {i}", "tier": ["free", "pro", "team", "enterprise"][i % 4], "email": f"c{i}@example.com"}
-        orders[f"O{i:03d}"] = {"customer_id": cid, "amount": 10 * i + 5, "days_ago": (i * 7) % 60, "status": ["shipped", "pending", "delivered"][i % 3]}
+        customers[cid] = {
+            "name": f"Customer {i}",
+            "tier": ["free", "pro", "team", "enterprise"][i % 4],
+            "email": f"c{i}@example.com",
+        }
+        orders[f"O{i:03d}"] = {
+            "customer_id": cid,
+            "amount": 10 * i + 5,
+            "days_ago": (i * 7) % 60,
+            "status": ["shipped", "pending", "delivered"][i % 3],
+        }
     return {"orders": orders, "customers": customers}
 
 

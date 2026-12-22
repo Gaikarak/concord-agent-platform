@@ -1,6 +1,7 @@
 """Hybrid retrieval: BM25 + dense + cross-reference graph, fused with Reciprocal Rank Fusion, then reranked.
 
 Every stage is switchable so the eval harness can ablate it: bm25 | vector | hybrid | hybrid+graph | hybrid+graph+rerank."""
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -22,7 +23,7 @@ class RetrieveConfig:
     graph_seeds: int = 4
     w_bm25: float = 1.0
     w_vec: float = 0.8
-    graph_slots: int = 2          # result slots reserved for cross-reference neighbours
+    graph_slots: int = 2  # result slots reserved for cross-reference neighbours
     w_exact: float = 1.5
 
 
@@ -51,7 +52,9 @@ class Retriever:
             lists["bm25"] = [i for i, _ in c.bm25.search(query, cfg.pool)]
         if cfg.mode != "bm25":
             lists["vector"] = [i for i, _ in c.vec.search(query, cfg.pool)]
-            exact = [i for r in find_refs(query) for i in c.by_sec.get(r, [])]   # user named a section explicitly
+            exact = [
+                i for r in find_refs(query) for i in c.by_sec.get(r, [])
+            ]  # user named a section explicitly
             if exact:
                 lists["exact"] = exact
 
@@ -64,25 +67,30 @@ class Retriever:
         # top ranks, so any additive bonus lets a loosely related neighbour leapfrog a strong text hit (measured:
         # MRR 0.93 -> 0.58). Text relevance keeps its order; neighbours of the best sections fill the last slots.
         top = scored[: cfg.k]
-        slots = min(cfg.graph_slots, cfg.k // 3)        # never let neighbours evict the text hits when k is small
+        slots = min(cfg.graph_slots, cfg.k // 3)  # never let neighbours evict the text hits when k is small
         if slots and cfg.mode.startswith("hybrid+graph") and scored:
             seeds, seen = [], set()
             for sc, d, _ in scored:
                 sec = c.chunks[d].sec_id
                 if sec not in seen:
-                    seen.add(sec); seeds.append((sec, sc))
+                    seen.add(sec)
+                    seeds.append((sec, sc))
                 if len(seeds) >= cfg.graph_seeds:
                     break
             have = {d for _, d, _ in scored[: cfg.k - slots]}
             extra, taken = [], set()
             for ci, gs in c.graph.expand(seeds):
                 if ci not in have and ci not in taken and len(extra) < slots:
-                    taken.add(ci); extra.append((ci, gs))
+                    taken.add(ci)
+                    extra.append((ci, gs))
             if extra:
                 floor = scored[min(cfg.k, len(scored)) - 1][0] * 0.999
                 keep = scored[: cfg.k - len(extra)]
                 top = keep + [(floor, ci, {"graph": round(gs, 5)}) for ci, gs in extra]
-        return [Passage(chunk=c.chunks[d], score=round(s, 5), sources={k: round(v, 5) for k, v in p.items()}) for s, d, p in top]
+        return [
+            Passage(chunk=c.chunks[d], score=round(s, 5), sources={k: round(v, 5) for k, v in p.items()})
+            for s, d, p in top
+        ]
 
     def _rerank(self, query: str, scored):
         """Cheap cross-feature reranker: idf-weighted query coverage + heading hit + fused prior."""

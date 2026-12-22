@@ -6,6 +6,7 @@ Providers behind the gateway:
   * OpenAICompatProvider: used first when LLM_API_KEY / OPENROUTER_API_KEY is set; RenderProvider stays as failover,
     so a provider outage degrades to the deterministic report instead of an error.
 """
+
 from __future__ import annotations
 
 import json
@@ -32,10 +33,16 @@ class RenderProvider:
 def render_report(f: dict) -> str:
     src = ", ".join(f.get("sources", [])) or "no source"
     if f["kind"] == "qa":
-        return f["answer"] if not f.get("abstained") else "No answer: the indexed regulations do not cover this question."
+        return (
+            f["answer"]
+            if not f.get("abstained")
+            else "No answer: the indexed regulations do not cover this question."
+        )
     verdict = "COMPLIANT" if f["compliant"] else "NON-COMPLIANT"
-    base = (f"{f['title']}: {verdict}. {f['basis']} requires at least {f['required_months']} months; "
-            f"the stated practice is {f['actual_months']} months")
+    base = (
+        f"{f['title']}: {verdict}. {f['basis']} requires at least {f['required_months']} months; "
+        f"the stated practice is {f['actual_months']} months"
+    )
     tail = "." if f["compliant"] else f" (shortfall {f['shortfall_months']} months)."
     return f"{base}{tail} Sources: {src}."
 
@@ -47,7 +54,9 @@ def build_gateway() -> Gateway:
         chain = []
         if key:
             base = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
-            model = os.environ.get(f"LLM_MODEL_{tier.upper()}") or os.environ.get("LLM_MODEL", "openai/gpt-4o-mini")
+            model = os.environ.get(f"LLM_MODEL_{tier.upper()}") or os.environ.get(
+                "LLM_MODEL", "openai/gpt-4o-mini"
+            )
             chain.append(OpenAICompatProvider(f"{tier}-remote", base, key, model))
         chain.append(RenderProvider(f"{tier}-render"))
         providers[tier] = chain
@@ -55,5 +64,7 @@ def build_gateway() -> Gateway:
 
 
 def report_prompt(facts: dict) -> str:
-    return ("Write a two-sentence compliance summary for a quality manager. Use only the facts below.\n"
-            f"{FACTS_MARK} {json.dumps(facts, sort_keys=True)}\n")
+    return (
+        "Write a two-sentence compliance summary for a quality manager. Use only the facts below.\n"
+        f"{FACTS_MARK} {json.dumps(facts, sort_keys=True)}\n"
+    )

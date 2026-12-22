@@ -1,5 +1,6 @@
 """Append-only side-effect ledger. Stands in for 'the real world' (emails sent,
 tickets filed) so tests can assert exactly-once-per-node behaviour."""
+
 import os
 
 

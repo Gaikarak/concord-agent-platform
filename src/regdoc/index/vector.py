@@ -1,5 +1,6 @@
 """Dense retrieval. Embedders are pluggable; the default is dependency-free so the system runs and tests offline.
 EMBEDDER=fast selects fastembed (ONNX bge-small, no torch) when installed; any failure falls back to hashing."""
+
 from __future__ import annotations
 
 import hashlib
@@ -14,11 +15,13 @@ from ..textutil import content_terms
 class Embedder(Protocol):
     name: str
     dim: int
+
     def embed(self, texts: list[str]) -> np.ndarray: ...
 
 
 class HashEmbedder:
     """Signed feature hashing over stems + bigrams, L2-normalised. Lexical, deterministic, zero downloads."""
+
     name, dim = "hash-512", 512
 
     def embed(self, texts):
@@ -39,6 +42,7 @@ class FastEmbedder:
 
     def __init__(self):
         from fastembed import TextEmbedding
+
         self.m = TextEmbedding("BAAI/bge-small-en-v1.5")
 
     def embed(self, texts):
@@ -70,8 +74,8 @@ class VectorIndex:
             v = self._qc[q] = self.emb.embed([q])[0]
         return v
 
-    def build(self, texts: list[str], batch: int = 64) -> "VectorIndex":
-        parts = [self.emb.embed(texts[i:i + batch]) for i in range(0, len(texts), batch)]
+    def build(self, texts: list[str], batch: int = 64) -> VectorIndex:
+        parts = [self.emb.embed(texts[i : i + batch]) for i in range(0, len(texts), batch)]
         self.mat = np.vstack(parts) if parts else self.mat
         return self
 

@@ -1,5 +1,7 @@
 # concord
 
+[![CI](https://github.com/Gaikarak/concord-agent-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Gaikarak/concord-agent-platform/actions/workflows/ci.yml)
+
 **An agent platform where nothing risky happens without a person, and nothing is trusted without evidence.**
 
 **Live demo: https://concord-agent-platform.onrender.com** (free tier: the first visit after idle takes about 50 seconds to wake)
@@ -81,3 +83,12 @@ Connect this repo as a Blueprint; [render.yaml](render.yaml) and the [Dockerfile
 ## Documentation
 
 [System design](docs/ARCHITECTURE.md) · [Decision records](docs/adr)
+
+## Evidence
+
+CI runs on every push: lint and format check, the 23 tests (workflow, approval, crash recovery with a real process kill, MCP boundary, API), the golden trajectory replay, a check that the vendored components are identical to their pins, and an end-to-end smoke test against a running server.
+
+- [Recorded local test run](docs/proof/test-run.txt) with the environment header.
+- `python scripts/components.py verify` downloads each pinned commit from GitHub and compares every vendored file byte for byte; `python scripts/components.py update` is the only supported way to move a pin.
+- `python scripts/smoke.py <url>` walks one full assessment over HTTP (pause for approval, unauthorised approver refused, one finding filed, replay refused, audit chain verified, 25/25 golden trajectories). Its output on every CI run is in the job summary.
+- Checkpoints are written synchronously (`durability="sync"`): LangGraph's asynchronous default can lose the last finished step on a hard kill, which would break the resume guarantee.

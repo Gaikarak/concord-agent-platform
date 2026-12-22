@@ -1,7 +1,9 @@
 """Wrap any text->text LLM callable as a typed agent: JSON in a schema, validate,
 bounded repair loop, then fail loud. The model may talk in prose; the system never consumes it."""
+
 import json
-from typing import Callable, Type, TypeVar
+from typing import TypeVar
+from collections.abc import Callable
 
 from pydantic import BaseModel, ValidationError
 
@@ -12,7 +14,7 @@ class SchemaFailure(Exception):
     pass
 
 
-def typed_call(llm: Callable[[str], str], prompt: str, model: Type[T], max_repairs: int = 2) -> T:
+def typed_call(llm: Callable[[str], str], prompt: str, model: type[T], max_repairs: int = 2) -> T:
     schema = json.dumps(model.model_json_schema())
     msg = f"{prompt}\n\nRespond with ONLY JSON matching this schema:\n{schema}"
     last = ""

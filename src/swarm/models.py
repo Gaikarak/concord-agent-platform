@@ -1,5 +1,6 @@
 """The ONLY things that cross an agent boundary. Frozen, validated, hash-chained.
 Free text lives *inside* typed fields, never as the transport."""
+
 from __future__ import annotations
 
 import hashlib
@@ -25,13 +26,13 @@ class Task(Strict):
 class Claim(Strict):
     claim_id: str = Field(pattern=r"^C\d+$")
     statement: str = Field(min_length=3)
-    source: str = Field(min_length=3)            # URL / doc id: a claim without provenance is rejected
+    source: str = Field(min_length=3)  # URL / doc id: a claim without provenance is rejected
     confidence: float = Field(ge=0.0, le=1.0)
 
 
 class ResearchBrief(Strict):
     kind: Literal["research_brief"] = "research_brief"
-    parent_hash: str                              # digest of the Task this answers
+    parent_hash: str  # digest of the Task this answers
     claims: tuple[Claim, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -45,12 +46,12 @@ class ResearchBrief(Strict):
 class FileChange(Strict):
     path: str = Field(pattern=r"^[\w./-]+$")
     content: str
-    justified_by: tuple[str, ...] = Field(min_length=1)   # claim_ids this change relies on
+    justified_by: tuple[str, ...] = Field(min_length=1)  # claim_ids this change relies on
 
 
 class CodePatch(Strict):
     kind: Literal["code_patch"] = "code_patch"
-    parent_hash: str                              # digest of the ResearchBrief it was built from
+    parent_hash: str  # digest of the ResearchBrief it was built from
     revision: int = Field(ge=1)
     files: tuple[FileChange, ...] = Field(min_length=1)
     tests_added: int = Field(ge=0)
@@ -70,7 +71,7 @@ class Issue(Strict):
 
 class ReviewVerdict(Strict):
     kind: Literal["review_verdict"] = "review_verdict"
-    parent_hash: str                              # digest of the CodePatch reviewed
+    parent_hash: str  # digest of the CodePatch reviewed
     approved: bool
     issues: tuple[Issue, ...] = ()
 
@@ -88,4 +89,4 @@ class Outcome(Strict):
     status: Literal["approved", "exhausted"]
     patch: CodePatch
     rounds: int
-    trail: tuple[str, ...]      # digests of every artifact, in order: replayable audit
+    trail: tuple[str, ...]  # digests of every artifact, in order: replayable audit

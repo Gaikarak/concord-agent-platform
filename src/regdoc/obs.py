@@ -1,4 +1,5 @@
 """Observability: structured logs, request timings, Prometheus-text metrics, optional OpenTelemetry spans."""
+
 from __future__ import annotations
 
 import json
@@ -9,10 +10,11 @@ from contextlib import contextmanager
 
 log = logging.getLogger("regdoc")
 
-try:                                              # spans are a no-op unless an OTel SDK/exporter is configured
+try:  # spans are a no-op unless an OTel SDK/exporter is configured
     from opentelemetry import trace
+
     _tracer = trace.get_tracer("regdoc")
-except Exception:                                 # pragma: no cover
+except Exception:  # pragma: no cover
     _tracer = None
 
 
@@ -34,18 +36,24 @@ class Metrics:
             self.sum_ms += ms
             for i, b in enumerate(self.BUCKETS):
                 if ms <= b:
-                    self.hist[i] += 1; break
+                    self.hist[i] += 1
+                    break
             else:
                 self.hist[-1] += 1
 
     def prometheus(self) -> str:
         with self.lock:
-            lines = [f'regdoc_{k}_total {v}' for k, v in sorted(self.counts.items())]
+            lines = [f"regdoc_{k}_total {v}" for k, v in sorted(self.counts.items())]
             cum = 0
             for b, h in zip(self.BUCKETS, self.hist):
-                cum += h; lines.append(f'regdoc_ask_latency_ms_bucket{{le="{b}"}} {cum}')
+                cum += h
+                lines.append(f'regdoc_ask_latency_ms_bucket{{le="{b}"}} {cum}')
             cum += self.hist[-1]
-            lines += [f'regdoc_ask_latency_ms_bucket{{le="+Inf"}} {cum}', f"regdoc_ask_latency_ms_sum {self.sum_ms:.1f}", f"regdoc_ask_latency_ms_count {cum}"]
+            lines += [
+                f'regdoc_ask_latency_ms_bucket{{le="+Inf"}} {cum}',
+                f"regdoc_ask_latency_ms_sum {self.sum_ms:.1f}",
+                f"regdoc_ask_latency_ms_count {cum}",
+            ]
             return "\n".join(lines) + "\n"
 
 

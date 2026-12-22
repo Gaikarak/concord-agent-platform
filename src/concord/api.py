@@ -1,8 +1,8 @@
 """HTTP surface. Thin: every endpoint is one call into Platform."""
+
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 from pathlib import Path
@@ -19,19 +19,57 @@ from .core import Platform
 
 WEB = Path(__file__).parent / "web"
 ROOT = Path(__file__).resolve().parents[2]
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
-       "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
 
 ROLES = {
-    "lazarus-durable-agents": ("agent", "Durable workflow", "LangGraph state machine with SQLite checkpoints; pauses for days, resumes at the exact node"),
-    "regdoc-rag": ("regdoc", "Knowledge", "Hybrid retrieval over 21 CFR with a cross-reference graph; grounds every rule"),
-    "mnemosyne-agent-memory": ("memory", "Memory", "Remembers what you told it in earlier runs; decays and evicts"),
-    "covenant-typed-swarm": ("swarm", "Multi-agent", "Researcher, coder, reviewer exchanging frozen, hash-chained typed handoffs"),
-    "quarantine-code-sandbox": ("sandbox", "Execution", "AST guard plus isolated execution for generated code"),
-    "thrift-llm-gateway": ("gateway", "LLM access", "Semantic cache, tier routing, circuit breakers, cost accounting"),
-    "tollgate-approval-gate": ("gate", "Human control", "Risky writes wait for an approver; hash-chained audit log"),
-    "pgmcp-raw": ("mcp_pg", "Data access", "Raw MCP server: scoped principals and a SQL guard in front of the findings database"),
-    "blackbox-trajectory-gate": ("evalgate", "Regression gate", "Replays golden trajectories of this workflow; blocks path regressions in CI"),
+    "lazarus-durable-agents": (
+        "agent",
+        "Durable workflow",
+        "LangGraph state machine with SQLite checkpoints; pauses for days, resumes at the exact node",
+    ),
+    "regdoc-rag": (
+        "regdoc",
+        "Knowledge",
+        "Hybrid retrieval over 21 CFR with a cross-reference graph; grounds every rule",
+    ),
+    "mnemosyne-agent-memory": (
+        "memory",
+        "Memory",
+        "Remembers what you told it in earlier runs; decays and evicts",
+    ),
+    "covenant-typed-swarm": (
+        "swarm",
+        "Multi-agent",
+        "Researcher, coder, reviewer exchanging frozen, hash-chained typed handoffs",
+    ),
+    "quarantine-code-sandbox": (
+        "sandbox",
+        "Execution",
+        "AST guard plus isolated execution for generated code",
+    ),
+    "thrift-llm-gateway": (
+        "gateway",
+        "LLM access",
+        "Semantic cache, tier routing, circuit breakers, cost accounting",
+    ),
+    "tollgate-approval-gate": (
+        "gate",
+        "Human control",
+        "Risky writes wait for an approver; hash-chained audit log",
+    ),
+    "pgmcp-raw": (
+        "mcp_pg",
+        "Data access",
+        "Raw MCP server: scoped principals and a SQL guard in front of the findings database",
+    ),
+    "blackbox-trajectory-gate": (
+        "evalgate",
+        "Regression gate",
+        "Replays golden trajectories of this workflow; blocks path regressions in CI",
+    ),
 }
 
 
@@ -62,6 +100,22 @@ class Bucket:
             return ok
 
 
+# The vendored gate signals failures by message, and a vendored package is never edited, so the mapping from
+# message to HTTP status is kept here, explicit, and pinned by tests/test_api.py::test_gate_error_status_table.
+_GATE_ERROR_STATUS = (
+    ("already", 409),  # replay or double-click: the decision was already made
+    ("expired", 409),
+    ("authorised", 403),  # "<user> is not an authorised approver"
+)
+
+
+def gate_error_status(message: str) -> int:
+    for needle, status in _GATE_ERROR_STATUS:
+        if needle in message:
+            return status
+    return 404  # "unknown approval"
+
+
 def create_app(platform: Platform | None = None) -> FastAPI:
     app = FastAPI(title="concord", docs_url=None, redoc_url=None)
     plat = platform or Platform(Settings())
@@ -72,9 +126,17 @@ def create_app(platform: Platform | None = None) -> FastAPI:
         if request.method == "POST":
             ip = request.client.host if request.client else "?"
             if not bucket.allow(ip):
-                return JSONResponse({"detail": "rate limit exceeded"}, status_code=429, headers={"Retry-After": "10"})
+                return JSONResponse(
+                    {"detail": "rate limit exceeded"}, status_code=429, headers={"Retry-After": "10"}
+                )
         resp = await call_next(request)
-        resp.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
+        resp.headers.update(
+            {
+                "Content-Security-Policy": CSP,
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+            }
+        )
         return resp
 
     @app.get("/health")
@@ -86,7 +148,7 @@ def create_app(platform: Platform | None = None) -> FastAPI:
         try:
             return plat.run_task(body.text)
         except ValueError as e:
-            raise HTTPException(422, str(e))
+            raise HTTPException(422, str(e)) from None
 
     @app.get("/api/runs")
     def runs():
@@ -97,7 +159,7 @@ def create_app(platform: Platform | None = None) -> FastAPI:
         try:
             return plat.get_run(run_id)
         except KeyError:
-            raise HTTPException(404, "unknown run")
+            raise HTTPException(404, "unknown run") from None
 
     @app.get("/api/approvals")
     def approvals(status: str | None = "pending"):
@@ -108,7 +170,7 @@ def create_app(platform: Platform | None = None) -> FastAPI:
         try:
             return plat.decide(approval_id, body.user, body.approve)
         except GateError as e:
-            raise HTTPException(409 if "already" in str(e) or "expired" in str(e) else 403 if "authorised" in str(e) else 404, str(e))
+            raise HTTPException(gate_error_status(str(e)), str(e)) from None
 
     @app.get("/api/findings")
     def findings():
@@ -128,15 +190,26 @@ def create_app(platform: Platform | None = None) -> FastAPI:
 
     @app.get("/api/components")
     def components():
-        lock = {c["package"]: c for c in json.loads((ROOT / "components.lock.json").read_text(encoding="utf-8"))["components"]}
-        return [{"repo": repo, "package": pkg, "role": role, "does": does, "commit": lock.get(pkg, {}).get("commit", "")[:7]}
-                for repo, (pkg, role, does) in ROLES.items()]
+        lock = {
+            c["package"]: c
+            for c in json.loads((ROOT / "components.lock.json").read_text(encoding="utf-8"))["components"]
+        }
+        return [
+            {
+                "repo": repo,
+                "package": pkg,
+                "role": role,
+                "does": does,
+                "commit": lock.get(pkg, {}).get("commit", "")[:7],
+            }
+            for repo, (pkg, role, does) in ROLES.items()
+        ]
 
     @app.get("/api/eval")
     def eval_summary():
         p = ROOT / "golden" / "summary.json"
         if not p.exists():
-            raise HTTPException(404, "run: python -m concord.evaluation summary")
+            raise HTTPException(404, "run: python -m concord.evaluation summary") from None
         return json.loads(p.read_text(encoding="utf-8"))
 
     @app.get("/")

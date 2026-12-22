@@ -1,7 +1,10 @@
 """python -m evalgate record --agent evalgate.ref_agent:agent --out golden/trajectories.jsonl
    python -m evalgate replay --agent pkg.mod:fn --golden golden/trajectories.jsonl --report report.md
 Exit code 1 if any trajectory has a hard failure or pass-rate < --min-pass."""
-import argparse, importlib, json, sys
+
+import argparse
+import importlib
+import sys
 
 from .compare import compare
 from .trajectory import Tools, Trajectory, load, save
@@ -17,7 +20,7 @@ def run_one(agent, tid, task) -> Trajectory:
     tools = Tools(world())
     try:
         final = agent(task, tools)
-    except Exception as e:                         # crash is a trajectory outcome, not a harness crash
+    except Exception as e:  # crash is a trajectory outcome, not a harness crash
         final = f"<<crash: {type(e).__name__}: {e}>>"
     return Trajectory(tid, task, tools.calls, str(final))
 
@@ -25,9 +28,12 @@ def run_one(agent, tid, task) -> Trajectory:
 def report(verdicts, golden) -> str:
     bad = [v for v in verdicts if not v.passed]
     soft = [v for v in verdicts if v.passed and v.soft]
-    L = [f"## Trajectory gate: {'FAIL' if bad else 'PASS'}",
-         f"{len(verdicts) - len(bad)}/{len(verdicts)} trajectories match; {len(soft)} soft warnings; mean similarity "
-         f"{sum(v.similarity for v in verdicts) / max(len(verdicts), 1):.3f}", ""]
+    L = [
+        f"## Trajectory gate: {'FAIL' if bad else 'PASS'}",
+        f"{len(verdicts) - len(bad)}/{len(verdicts)} trajectories match; {len(soft)} soft warnings; mean similarity "
+        f"{sum(v.similarity for v in verdicts) / max(len(verdicts), 1):.3f}",
+        "",
+    ]
     for v in bad[:25]:
         L.append(f"- **{v.id}** " + "; ".join(v.hard))
     if len(bad) > 25:
@@ -57,7 +63,8 @@ def main(argv=None):
     md = report(verdicts, gold)
     print(md)
     if a.report:
-        open(a.report, "w", encoding="utf-8").write(md)
+        with open(a.report, "w", encoding="utf-8") as f:
+            f.write(md)
     rate = sum(v.passed for v in verdicts) / len(verdicts)
     return 0 if rate >= a.min_pass else 1
 

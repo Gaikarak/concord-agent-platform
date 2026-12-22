@@ -1,4 +1,5 @@
 """Okapi BM25 over an inverted index. Own implementation: no dependency, inspectable, fast enough for ~10^5 chunks."""
+
 from __future__ import annotations
 
 import math
@@ -10,13 +11,14 @@ from ..textutil import content_terms
 class BM25:
     def __init__(self, k1: float = 1.4, b: float = 0.75):
         self.k1, self.b = k1, b
-        self.post: dict[str, list[tuple[int, int]]] = defaultdict(list)   # term -> [(doc, tf)]
+        self.post: dict[str, list[tuple[int, int]]] = defaultdict(list)  # term -> [(doc, tf)]
         self.len: list[int] = []
         self.avg = 0.0
         self.n = 0
 
-    def build(self, texts: list[str]) -> "BM25":
-        self.post.clear(); self.len = []
+    def build(self, texts: list[str]) -> BM25:
+        self.post.clear()
+        self.len = []
         for i, t in enumerate(texts):
             terms = content_terms(t)
             self.len.append(len(terms))

@@ -19,9 +19,13 @@ def make(tmp_path):
 
     def _make(data_dir=None, **kw):
         coder_op = kw.pop("coder_op", ">=")
-        p = Platform(Settings(data_dir=data_dir or tmp_path / "data", index_dir=tmp_path / "no-index", **kw), coder_op=coder_op)
+        p = Platform(
+            Settings(data_dir=data_dir or tmp_path / "data", index_dir=tmp_path / "no-index", **kw),
+            coder_op=coder_op,
+        )
         made.append(p)
         return p
+
     yield _make
     for p in made:
         try:

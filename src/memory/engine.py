@@ -7,11 +7,13 @@
 Forgetting: every T2/T3 item carries importance, created/last-access time and a TTL.
 retention = importance * 0.5^(age/half_life) + 0.1 * log1p(hits). Items under `floor`
 or past TTL are evicted by `sweep()`. Frequently recalled items live longer."""
+
 from __future__ import annotations
 
-import json, math
-from dataclasses import dataclass, field, asdict
-from typing import Callable
+import json
+import math
+from dataclasses import dataclass, asdict
+from collections.abc import Callable
 
 import numpy as np
 
@@ -39,14 +41,24 @@ class Item:
     last_access: float
     ttl: float
     hits: int = 0
-    kind: str = "fact"   # fact | episode
+    kind: str = "fact"  # fact | episode
 
 
 class MemoryEngine:
-    def __init__(self, scratch_budget=300, episode_every=4, ttl_episode=3600 * 24, ttl_fact=3600 * 24 * 30,
-                 half_life=3600 * 24 * 3, floor=0.08, clock: Clock | None = None, embedder=None,
-                 summariser=extractive_summary):
+    def __init__(
+        self,
+        scratch_budget=300,
+        episode_every=4,
+        ttl_episode=3600 * 24,
+        ttl_fact=3600 * 24 * 30,
+        half_life=3600 * 24 * 3,
+        floor=0.08,
+        clock: Clock | None = None,
+        embedder=None,
+        summariser=extractive_summary,
+    ):
         import time
+
         self.clock = clock or time.time
         self.emb = embedder or HashEmbedder()
         self.scratch: list[str] = []
@@ -123,12 +135,20 @@ class MemoryEngine:
 
     # ---- persistence -----------------------------------------------------
     def save(self, path: str) -> None:
-        json.dump({"scratch": self.scratch, "demoted": self._demoted, "next": self._next,
-                   "items": [asdict(i) for i in self.items.values()]}, open(path, "w", encoding="utf-8"))
+        state = {
+            "scratch": self.scratch,
+            "demoted": self._demoted,
+            "next": self._next,
+            "items": [asdict(i) for i in self.items.values()],
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(state, f)
 
     @classmethod
-    def load(cls, path: str, **kw) -> "MemoryEngine":
-        d, m = json.load(open(path, encoding="utf-8")), cls(**kw)
+    def load(cls, path: str, **kw) -> MemoryEngine:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        m = cls(**kw)
         m.scratch, m._demoted, m._next = d["scratch"], d["demoted"], d["next"]
         for r in d["items"]:
             it = Item(**r)

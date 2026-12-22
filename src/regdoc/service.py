@@ -1,4 +1,5 @@
 """RagService: the one object the API, CLI and eval harness all call. Same code path everywhere."""
+
 from __future__ import annotations
 
 import json
@@ -14,20 +15,30 @@ from .retrieve import RetrieveConfig, Retriever
 
 
 class RagService:
-    def __init__(self, corpus: Corpus, llm: LLM | None = None, cfg: RetrieveConfig | None = None, abstain_below: float | None = None):
+    def __init__(
+        self,
+        corpus: Corpus,
+        llm: LLM | None = None,
+        cfg: RetrieveConfig | None = None,
+        abstain_below: float | None = None,
+    ):
         self.corpus, self.cfg = corpus, cfg or RetrieveConfig()
         self.retriever = Retriever(corpus)
         self.answerer = Answerer(corpus, llm, abstain_below=abstain_below)
 
     @classmethod
-    def from_dir(cls, index_dir: str | Path | None = None) -> "RagService":
+    def from_dir(cls, index_dir: str | Path | None = None) -> RagService:
         d = Path(index_dir or os.environ.get("INDEX_DIR", "data/index"))
         try:
             corpus = Corpus.load(d)
         except (RuntimeError, FileNotFoundError):
             # Index missing or built with an embedder this runtime doesn't have (e.g. model failed to download):
             # rebuild in memory from the committed corpus with whatever embedder is available. Slower start, never down.
-            man = json.loads((Path(__file__).resolve().parents[1] / "data/corpus/manifest.json").read_text(encoding="utf-8"))
+            man = json.loads(
+                (Path(__file__).resolve().parents[1] / "data/corpus/manifest.json").read_text(
+                    encoding="utf-8"
+                )
+            )
             base = Path(__file__).resolve().parents[1] / "data/corpus"
             corpus = Corpus.from_files([(x["id"], x["title"], base / x["file"]) for x in man["documents"]])
         return cls(corpus, llm_from_env())
@@ -43,9 +54,17 @@ class RagService:
             with span("answer", timings):
                 ans = self.answerer.answer(question, passages)
         ans.timings_ms = timings
-        METRICS.inc("asks"); METRICS.observe(timings["ask"])
+        METRICS.inc("asks")
+        METRICS.observe(timings["ask"])
         if ans.abstained:
             METRICS.inc("abstentions")
-        log_event(evt="ask", q=question[:120], mode=ans.mode, abstained=ans.abstained, evidence=ans.evidence_score,
-                  support=ans.support, ms=timings["ask"])
+        log_event(
+            evt="ask",
+            q=question[:120],
+            mode=ans.mode,
+            abstained=ans.abstained,
+            evidence=ans.evidence_score,
+            support=ans.support,
+            ms=timings["ask"],
+        )
         return ans

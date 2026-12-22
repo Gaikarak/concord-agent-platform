@@ -5,6 +5,7 @@ Division of labour:
   Temporal   = coarse durability: retries, the 3-day human pause as a durable
                timer, worker crashes, deploys.  No process has to stay alive.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -73,15 +74,20 @@ class DurableAgentWorkflow:
     async def run(self, inp: RunInput) -> str:
         retry = RetryPolicy(maximum_attempts=5, initial_interval=timedelta(seconds=1))
         paused = await workflow.execute_activity(
-            run_until_pause, inp, start_to_close_timeout=timedelta(minutes=5), retry_policy=retry)
+            run_until_pause, inp, start_to_close_timeout=timedelta(minutes=5), retry_policy=retry
+        )
         if "approval" not in paused["next"]:
             return paused["status"]
         try:  # durable timer: survives worker restarts, costs nothing while waiting
-            await workflow.wait_condition(lambda: self._decision is not None,
-                                          timeout=timedelta(hours=inp.approval_timeout_hours))
+            await workflow.wait_condition(
+                lambda: self._decision is not None, timeout=timedelta(hours=inp.approval_timeout_hours)
+            )
         except TimeoutError:
             self._decision = False  # fail closed after prolonged silence
         out = await workflow.execute_activity(
-            apply_decision, args=[inp, bool(self._decision)],
-            start_to_close_timeout=timedelta(minutes=5), retry_policy=retry)
+            apply_decision,
+            args=[inp, bool(self._decision)],
+            start_to_close_timeout=timedelta(minutes=5),
+            retry_policy=retry,
+        )
         return out["status"]

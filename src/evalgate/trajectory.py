@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, asdict
 class Call:
     tool: str
     args: dict
-    group: int = 0          # calls sharing a group are independent: order inside the group is not graded
+    group: int = 0  # calls sharing a group are independent: order inside the group is not graded
 
 
 @dataclass
@@ -21,7 +21,7 @@ class Trajectory:
         return json.dumps(asdict(self), sort_keys=True)
 
     @classmethod
-    def loads(cls, s: str) -> "Trajectory":
+    def loads(cls, s: str) -> Trajectory:
         d = json.loads(s)
         return cls(d["id"], d["task"], [Call(**c) for c in d["calls"]], d["final"])
 
@@ -39,6 +39,7 @@ def load(path) -> list[Trajectory]:
 
 class Tools:
     """Instrumented tool belt: every call the agent makes is recorded; that IS the trajectory."""
+
     def __init__(self, world: dict):
         self.world, self.calls, self._group = world, [], 0
 
@@ -46,8 +47,11 @@ class Tools:
         self._group += 1
         return self
 
-    def __enter__(self): return self
-    def __exit__(self, *a): self._group += 1
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self._group += 1
 
     def _rec(self, tool, **args):
         self.calls.append(Call(tool, args, self._group))
@@ -75,4 +79,6 @@ class Tools:
 
     def calc(self, expr):
         self._rec("calc", expr=expr)
-        return eval(expr, {"__builtins__": {}}, {})   # fixed trusted arithmetic strings from task templates only
+        return eval(
+            expr, {"__builtins__": {}}, {}
+        )  # fixed trusted arithmetic strings from task templates only

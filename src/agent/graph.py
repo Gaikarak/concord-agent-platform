@@ -7,6 +7,7 @@ Design rules:
 * Side effects are recorded in an append-only ledger (see `effects.py`) so tests
   can prove no completed node ran twice after a resume.
 """
+
 from __future__ import annotations
 
 import operator
@@ -70,13 +71,25 @@ def finish(state: AgentState) -> dict:
     return {"status": final}
 
 
+# LangGraph >= 0.6 persists checkpoints asynchronously by default ("async"): the checkpoint for step N is written while
+# step N+1 already runs, so a hard kill can lose it and the resumed run repeats a completed node. A durable agent needs
+# every finished step on disk before the next one starts. Pass this to every invoke()/stream() call.
+DURABILITY = "sync"
+
+
 def build_graph(db_path: str):
     from sqlite3 import connect
 
     conn = connect(db_path, check_same_thread=False)
     saver = SqliteSaver(conn)
     g = StateGraph(AgentState)
-    for name, fn in [("plan", plan), ("act", act), ("evaluate", evaluate), ("approval", approval), ("finish", finish)]:
+    for name, fn in [
+        ("plan", plan),
+        ("act", act),
+        ("evaluate", evaluate),
+        ("approval", approval),
+        ("finish", finish),
+    ]:
         g.add_node(name, fn)
     g.add_edge(START, "plan")
     g.add_edge("plan", "act")
@@ -88,5 +101,13 @@ def build_graph(db_path: str):
 
 
 def initial_state(goal: str, max_attempts: int = 5) -> AgentState:
-    return {"goal": goal, "plan": [], "attempt": 0, "max_attempts": max_attempts,
-            "results": [], "score": 0.0, "approved": False, "status": "new"}
+    return {
+        "goal": goal,
+        "plan": [],
+        "attempt": 0,
+        "max_attempts": max_attempts,
+        "results": [],
+        "score": 0.0,
+        "approved": False,
+        "status": "new",
+    }

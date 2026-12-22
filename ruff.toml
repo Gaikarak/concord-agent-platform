@@ -1,0 +1,10 @@
+line-length = 110
+target-version = "py311"
+extend-exclude = ["src/agent", "src/mcp_pg", "src/memory", "src/swarm", "src/gate", "src/sandbox", "src/evalgate", "src/gateway", "src/regdoc", "src/data"]
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "SIM115"]
+ignore = ["E501", "B905", "UP042", "E741", "E731"]
+
+[lint.per-file-ignores]
+"tests/*" = ["B017", "B011", "E402", "E702", "F403", "F405"]

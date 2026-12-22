@@ -4,47 +4,47 @@
     {
       "repo": "Gaikarak/lazarus-durable-agents",
       "package": "agent",
-      "commit": "2f8453977baf7a87e62eb71ffc27403988a4e9fd"
+      "commit": "0f78cc61e5884578769b12b1f5215654e43471de"
     },
     {
       "repo": "Gaikarak/pgmcp-raw",
       "package": "mcp_pg",
-      "commit": "918dca2b19eb40e7a3562cbbcca027dc693078d7"
+      "commit": "40a63e2c3aae8c73c73d39d2cde6691e539596bb"
     },
     {
       "repo": "Gaikarak/mnemosyne-agent-memory",
       "package": "memory",
-      "commit": "24fad4f9e9921021b1b864dc9a8a426347311b2c"
+      "commit": "74fa1ec4a1b8b71556f15cad1484450b95952c27"
     },
     {
       "repo": "Gaikarak/covenant-typed-swarm",
       "package": "swarm",
-      "commit": "3c809611b5a67059da5623b5b50b319fdc69d362"
+      "commit": "0ff3f926bbd7d26f16eb48407e39f541a55b8b40"
     },
     {
       "repo": "Gaikarak/tollgate-approval-gate",
       "package": "gate",
-      "commit": "218c2db53275476254e788d7fee0cdc421194c72"
+      "commit": "957f168b2f8957c4827778b85aae3457532023d9"
     },
     {
       "repo": "Gaikarak/quarantine-code-sandbox",
       "package": "sandbox",
-      "commit": "2fd600b83da1fc8aee47105e69eb6d2b1c6ea25c"
+      "commit": "7fcefe852325c2f6b29cc093128a5a4320a11eac"
     },
     {
       "repo": "Gaikarak/blackbox-trajectory-gate",
       "package": "evalgate",
-      "commit": "e502a1dfcb8445b6a67d9b0bbafedb449223f46f"
+      "commit": "47c04d256ce76790b88632279f9253fea647c268"
     },
     {
       "repo": "Gaikarak/thrift-llm-gateway",
       "package": "gateway",
-      "commit": "d38d66e3c96be79153a82c5e553f26eaf2dbd11b"
+      "commit": "263d84e983655a2bf5432caa02e1ccf86e7c694c"
     },
     {
       "repo": "Gaikarak/regdoc-rag",
       "package": "regdoc",
-      "commit": "8d4fe79d9727029dc00007ebb623810a6df3c9b6"
+      "commit": "14381857b28b7548836c12808f7629fb079c06ec"
     }
   ]
 }
