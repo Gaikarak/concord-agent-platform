@@ -5,56 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>concord: compliance agent platform</title>
 <meta name="description" content="A compliance agent platform: it looks up the regulation, writes and reviews a check, runs it in a sandbox and files a finding only after a person approves.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2314213A%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Georgia,serif%27 font-size=%2722%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23fff%27%3Ec%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#060918">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23060918%27/%3E%3Cpath d=%27M9 26V8M23 26V8%27 stroke=%27%238fd8ff%27 stroke-width=%273%27/%3E%3Cpath d=%27M9 15h14%27 stroke=%27%23ffb938%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/signature.css">
 <link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/app.js"></script>
 </head>
 <body>
 <header class="top">
-  <a class="mark" href="/" aria-label="concord home">con<span>cord</span></a>
+  <a class="wordmark" href="/">concord</a>
   <nav aria-label="Views">
-    <button data-tab="run" class="on" aria-current="page">Run</button>
-    <button data-tab="parts">Components</button>
-    <button data-tab="gate">Regression gate</button>
+    <button type="button" data-tab="run" aria-current="page">Run</button>
+    <button type="button" data-tab="parts">Components</button>
+    <button type="button" data-tab="gate">Regression gate</button>
   </nav>
-  <div class="meta" id="meta"></div>
 </header>
 
-<main id="run" class="view">
-  <section class="col main">
-    <h1>Is our practice what the regulation requires?</h1>
-    <p class="lede">Describe your practice in plain language. Concord looks up the rule, writes and reviews a check, runs it in a sandbox, and files a finding only after a person approves.</p>
-    <form id="ask">
-      <label for="q" class="sr">Your request</label>
-      <textarea id="q" rows="2" maxlength="600" placeholder="Our batch records are kept for 6 months after expiry. Are we compliant?"></textarea>
-      <div class="row"><button type="submit" class="go" id="go">Run</button><span id="busy" class="busy" role="status" hidden>Working through the steps…</span><span class="keys">Ctrl+Enter also runs</span></div>
-      <div class="chips" id="chips"></div>
-    </form>
-    <details class="mem"><summary>Teach it a fact</summary>
-      <form id="teach"><input id="fact" maxlength="300" placeholder="We keep audit trails for 12 months."><button type="submit">Remember</button></form>
-      <p id="teach-status" class="hint" role="status"></p>
-      <p class="hint">Facts are recalled in later runs, so you can ask "Are our audit trails compliant?" without repeating the number.</p>
-    </details>
-    <div id="out" aria-live="polite"></div>
+<div class="stage" id="stage" aria-hidden="true"></div>
+
+<main id="run" class="view over">
+  <h1>Nothing is filed until you say yes.</h1>
+  <p class="lede">Describe how your company works. Concord finds the FDA rule, writes a check, runs it in a sandbox, then stops at the gate and waits for a person.</p>
+  <form id="ask">
+    <label for="q" class="sr">Your request</label>
+    <textarea id="q" rows="2" maxlength="600" placeholder="Our batch records are kept for 6 months after expiry. Are we compliant?"></textarea>
+    <div class="row"><button type="submit" class="primary" id="go">Run the check</button><span id="busy" class="busy" role="status" hidden>Working through the steps</span></div>
+  </form>
+  <div id="out" aria-live="polite"></div>
+
+  <section class="block" id="inbox-block" hidden><h2>Also waiting for a person</h2><div id="inbox"></div></section>
+  <section class="block"><h2>Try one of these</h2><div class="examples" id="examples"></div></section>
+  <section class="block"><h2>Teach it a fact</h2>
+    <p class="hint">Later runs recall it, so you can ask "Are our audit trails compliant?" without repeating the number.</p>
+    <form id="teach"><label for="fact" class="sr">Fact to remember</label><input id="fact" maxlength="300" placeholder="We keep audit trails for 12 months."><button type="submit">Remember</button></form>
+    <p id="teach-status" class="hint" role="status"></p>
   </section>
-
-  <aside class="col side">
-    <section class="card" id="inbox-card"><h2>Waiting for a person</h2><div id="inbox"></div></section>
-    <section class="card"><h2>Findings database</h2><p class="hint">Read through the MCP server with a read-only principal.</p><div id="findings"></div></section>
-    <section class="card"><h2>Audit chain</h2><div id="audit"></div></section>
-  </aside>
+  <section class="block"><h2>Findings database</h2><p class="hint">Read through the MCP server with a read-only principal.</p><div id="findings"></div></section>
+  <section class="block"><h2>Audit chain</h2><div id="audit"></div></section>
 </main>
 
-<main id="parts" class="view" hidden>
-  <section class="wide"><h1>Nine components, one product</h1>
-  <p class="lede">Each was built, tested and published as its own repository. Concord pins a snapshot of each and composes them; no component was rewritten to fit.</p>
-  <div id="partlist" class="parts"></div></section>
+<main id="parts" class="view over" hidden>
+  <h1>Nine components, one product</h1>
+  <p class="lede">Each was built, tested and published as its own repository. Concord pins a snapshot of each and composes them. None was rewritten to fit.</p>
+  <div id="partlist" class="parts"></div>
 </main>
 
-<main id="gate" class="view" hidden>
-  <section class="wide" id="gatebox"></section>
-</main>
+<main id="gate" class="view over" hidden><div id="gatebox"></div></main>
 
-<footer>Findings and approvals shown here are demo data. Regulation text is 21 CFR Parts 11, 210 and 211 from eCFR; this is not legal advice.</footer>
-<script src="/static/app.js"></script>
+<footer class="signed">
+  <p id="meta" class="meta"></p>
+  Findings and approvals shown here are demo data. Regulation text is 21 CFR Parts 11, 210 and 211 from eCFR. This is not legal advice.<br>
+  <a class="signature" href="https://github.com/Gaikarak" target="_blank" rel="noreferrer" aria-label="Designed and developed by Ak. Opens GitHub.">
+    <svg viewBox="0 0 176 72" aria-hidden="true"><path pathLength="1" d="M8 62C20 46 32 22 41 7c3 18 6 38 12 55"/><path pathLength="1" d="M18 45c18-7 40-9 62-8"/><path pathLength="1" d="M85 6c-4 18-7 38-8 56M112 21C102 31 91 38 80 41c12 2 20 12 30 18 14 8 38 3 60-9"/></svg>
+    <span>Designed and developed by Ak</span>
+  </a>
+</footer>
 </body>
 </html>

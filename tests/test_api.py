@@ -72,3 +72,11 @@ def test_gate_error_status_table():
     assert gate_error_status("already rejected") == 409
     assert gate_error_status("approval expired") == 409
     assert gate_error_status("lost race: already decided") == 409
+
+
+def test_page_and_its_modules_are_served(client):
+    page = client.get("/").text
+    assert 'type="module" src="/static/app.js"' in page
+    for name in ("app.js", "scene.js", "stage.js", "signature.css", "app.css"):
+        assert client.get(f"/static/{name}").status_code == 200, name
+    assert "max-age" in client.get("/static/vendor/three-kit.js").headers["cache-control"]
