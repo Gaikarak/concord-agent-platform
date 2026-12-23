@@ -2,6 +2,13 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+- New interface: a dark, live 3D view built with three.js, in the look shared with [relapse](https://github.com/Gaikarak/relapse). The library and font are served from this origin, so the content security policy stays strict.
+- Responses are compressed, and vendored files are cached for a week.
+- The scene follows the request through the components and stops at the gate. Approve and reject sit next to the finding.
+- 24 tests.
+
 ## [0.1.0]
 
 - Platform composing nine pinned components into one durable, approval-gated agent, with a live demo.
