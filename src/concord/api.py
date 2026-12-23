@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -137,7 +138,11 @@ def create_app(platform: Platform | None = None) -> FastAPI:
                 "Referrer-Policy": "no-referrer",
             }
         )
+        if request.url.path.startswith("/static/vendor/"):
+            resp.headers["Cache-Control"] = "public, max-age=604800"
         return resp
+
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     @app.get("/health")
     def health():

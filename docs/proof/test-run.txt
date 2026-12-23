@@ -1,37 +1,42 @@
 # Recorded local test run
-# repo:     concord-agent-platform (working tree on top of commit b287e03)
-# date:     2026-12-22T05:47Z
+# repo:     concord-agent-platform (working tree on top of commit c1b4fe7)
+# date:     2026-12-23T16:08Z
 # python:   3.13.2 Windows 11
 # command:  python -m pytest -v
 # the CI workflow re-runs this on every push, then verifies the vendored components and runs the smoke test
 
 ============================= test session starts =============================
-platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Python313\python.exe
+platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0 -- 
+rootdir: .
 configfile: pytest.ini
 testpaths: tests
+plugins: anyio-4.16.0, huggingface_hub-2.8.0, langsmith-0.17.0, platformdirs-4.16.0, asyncio-1.5.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collecting ... collected 23 items
+collecting ... collected 24 items
+
 tests/test_api.py::test_end_to_end_over_http PASSED                      [  4%]
 tests/test_api.py::test_validation_and_headers PASSED                    [  8%]
-tests/test_api.py::test_components_and_stats PASSED                      [ 13%]
-tests/test_api.py::test_rate_limit PASSED                                [ 17%]
-tests/test_api.py::test_gate_error_status_table PASSED                   [ 21%]
-tests/test_crash_recovery.py::test_killed_at_execute_resumes_without_repeating_completed_nodes PASSED [ 26%]
-tests/test_eval_gate.py::test_golden_trajectories_still_match PASSED     [ 30%]
-tests/test_eval_gate.py::test_gate_blocks_a_config_change_that_removes_the_human_approval PASSED [ 34%]
-tests/test_eval_gate.py::test_gate_passes_unaffected_tasks_under_the_same_regression PASSED [ 39%]
-tests/test_workflow.py::test_noncompliant_run_pauses_for_approval_then_files_finding PASSED [ 43%]
-tests/test_workflow.py::test_compliant_run_records_assessment_without_approval PASSED [ 47%]
-tests/test_workflow.py::test_rejection_writes_nothing PASSED             [ 52%]
-tests/test_workflow.py::test_unauthorised_approver_and_double_decision_are_refused PASSED [ 56%]
-tests/test_workflow.py::test_audit_chain_verifies_and_detects_tampering PASSED [ 60%]
-tests/test_workflow.py::test_pending_approval_survives_process_restart PASSED [ 65%]
-tests/test_workflow.py::test_crash_between_decision_and_resume_is_reconciled PASSED [ 69%]
-tests/test_workflow.py::test_memory_fills_in_a_missing_number_across_runs PASSED [ 73%]
-tests/test_workflow.py::test_missing_number_with_no_memory_asks_the_user PASSED [ 78%]
-tests/test_workflow.py::test_general_question_is_answered_from_the_regulations_and_writes_nothing PASSED [ 82%]
-tests/test_workflow.py::test_reviewer_catches_an_off_by_one_and_the_revision_fixes_it PASSED [ 86%]
+tests/test_api.py::test_components_and_stats PASSED                      [ 12%]
+tests/test_api.py::test_rate_limit PASSED                                [ 16%]
+tests/test_api.py::test_gate_error_status_table PASSED                   [ 20%]
+tests/test_api.py::test_page_and_its_modules_are_served PASSED           [ 25%]
+tests/test_crash_recovery.py::test_killed_at_execute_resumes_without_repeating_completed_nodes PASSED [ 29%]
+tests/test_eval_gate.py::test_golden_trajectories_still_match PASSED     [ 33%]
+tests/test_eval_gate.py::test_gate_blocks_a_config_change_that_removes_the_human_approval PASSED [ 37%]
+tests/test_eval_gate.py::test_gate_passes_unaffected_tasks_under_the_same_regression PASSED [ 41%]
+tests/test_workflow.py::test_noncompliant_run_pauses_for_approval_then_files_finding PASSED [ 45%]
+tests/test_workflow.py::test_compliant_run_records_assessment_without_approval PASSED [ 50%]
+tests/test_workflow.py::test_rejection_writes_nothing PASSED             [ 54%]
+tests/test_workflow.py::test_unauthorised_approver_and_double_decision_are_refused PASSED [ 58%]
+tests/test_workflow.py::test_audit_chain_verifies_and_detects_tampering PASSED [ 62%]
+tests/test_workflow.py::test_pending_approval_survives_process_restart PASSED [ 66%]
+tests/test_workflow.py::test_crash_between_decision_and_resume_is_reconciled PASSED [ 70%]
+tests/test_workflow.py::test_memory_fills_in_a_missing_number_across_runs PASSED [ 75%]
+tests/test_workflow.py::test_missing_number_with_no_memory_asks_the_user PASSED [ 79%]
+tests/test_workflow.py::test_general_question_is_answered_from_the_regulations_and_writes_nothing PASSED [ 83%]
+tests/test_workflow.py::test_reviewer_catches_an_off_by_one_and_the_revision_fixes_it PASSED [ 87%]
 tests/test_workflow.py::test_findings_database_is_reachable_only_through_scoped_mcp_principals PASSED [ 91%]
 tests/test_workflow.py::test_identical_report_is_served_from_the_gateway_cache PASSED [ 95%]
 tests/test_workflow.py::test_input_bounds PASSED                         [100%]
-============================= 23 passed in 53.54s =============================
+
+============================= 24 passed in 25.88s =============================

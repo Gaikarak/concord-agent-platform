@@ -10,7 +10,11 @@ Concord assesses whether a company's practice meets an FDA regulation. You descr
 
 It is built by composing nine components that were each built, tested and published separately. Concord is what turns them from nine repositories into one product.
 
-![concord run: the step-by-step ledger, each step stamped with the component that did the work](docs/demo-run.png)
+![A request has travelled through five components and stopped at the approval gate, waiting for a person](docs/demo-run.jpg)
+
+The scene is the platform itself. A request travels the arch from one component to the next and stops at the gate. The bar lifts only when a person approves, and only then does anything reach the database.
+
+![After approval the gate opens and the finding is written to the database](docs/demo-filed.jpg)
 
 ## One request, nine components
 
@@ -55,7 +59,7 @@ flowchart TD
 * **The database is behind two least-privilege MCP principals.** The reader cannot call `execute`. The writer cannot touch any table except `findings`.
 * **The regression gate grades the path.** Lowering the finding's risk tier from `high` to `low` leaves the report text identical, so a text-only eval passes. The trajectory gate sees a write with no approval request and blocks it.
 
-![the trajectory gate blocking a one-line config change](docs/demo-gate.png)
+![the trajectory gate blocking a one-line config change](docs/demo-gate.jpg)
 
 ## Run it
 
@@ -86,10 +90,12 @@ Connect this repo as a Blueprint; [render.yaml](render.yaml) and the [Dockerfile
 
 ## Evidence
 
-CI runs on every push: lint and format check, the 23 tests (workflow, approval, crash recovery with a real process kill, MCP boundary, API), the golden trajectory replay, a check that the vendored components are identical to their pins, and an end-to-end smoke test against a running server.
+CI runs on every push: lint and format check, the 24 tests (workflow, approval, crash recovery with a real process kill, MCP boundary, API), the golden trajectory replay, a check that the vendored components are identical to their pins, and an end-to-end smoke test against a running server.
 
 - [Recorded local test run](docs/proof/test-run.txt) with the environment header.
 - `python scripts/components.py verify` downloads each pinned commit from GitHub and compares every vendored file byte for byte; `python scripts/components.py update` is the only supported way to move a pin.
 - `python scripts/smoke.py <url>` walks one full assessment over HTTP (pause for approval, unauthorised approver refused, one finding filed, replay refused, audit chain verified, 25/25 golden trajectories). Its output on every CI run is in the job summary.
 - Checkpoints are written synchronously (`durability="sync"`): LangGraph's asynchronous default can lose the last finished step on a hard kill, which would break the resume guarantee.
 - [Smoke test recorded against the live deployment](docs/proof/live-demo-smoke.txt): 14/14 checks on https://concord-agent-platform.onrender.com.
+
+<a href="https://github.com/Gaikarak"><img src="docs/signature.svg" alt="Designed and developed by Ak" width="260"></a>
