@@ -1,1 +1,1 @@
-fastembed>=0.3
+fastembed>=0.10.0
