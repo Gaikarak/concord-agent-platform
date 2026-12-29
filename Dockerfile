@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.15-slim
 WORKDIR /app
 # No model key is baked in. LLM_API_KEY / OPENROUTER_API_KEY are read at run time; without one the platform
 # uses its deterministic offline report provider behind the same gateway.
